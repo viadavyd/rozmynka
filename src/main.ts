@@ -1,7 +1,8 @@
 import './style.css';
-import { renderStartScreen } from './start-screen';
+import { startApp } from './app';
+import { kinds } from './tasks';
 
 const root = document.querySelector<HTMLElement>('#app');
 if (!root) throw new Error('Немає елемента #app');
 
-renderStartScreen(root);
+startApp(root, kinds, Math.random);
