@@ -44,6 +44,7 @@ test('спочатку позначено все, без галочок «Ста
     'Рахунок',
     'Морзе українське',
     'Морзе латинське',
+    'Міні-судоку',
   ]);
   expect(boxes.every((box) => box.checked)).toBe(true);
   expect(button('Старт')?.disabled).toBe(false);

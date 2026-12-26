@@ -1,5 +1,5 @@
+import { chooseKind } from './choose-kind';
 import { createButton } from './dom';
-import { pick } from './random';
 import type { FeedKind, PreparedTask, Random, Stop } from './tasks/task';
 import { fitToVisibleArea } from './viewport';
 
@@ -12,7 +12,11 @@ export function renderFeed(
   random: Random,
   onExit: () => void,
 ): void {
-  const prepare = (): PreparedTask => pick(random, kinds).prepare(random);
+  let lastKind: FeedKind | undefined;
+  const prepare = (): PreparedTask => {
+    lastKind = chooseKind(random, kinds, lastKind);
+    return lastKind.prepare(random);
+  };
 
   let upcoming: PreparedTask | undefined;
   let prepareTimer: ReturnType<typeof setTimeout> | undefined;

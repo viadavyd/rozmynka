@@ -7,6 +7,8 @@ export type Stop = () => void;
 export interface TaskKind<Task, Answer> {
   readonly id: string;
   readonly title: string;
+  /** Випадає рідше за інші й ніколи двічі поспіль. */
+  readonly occasional?: boolean;
   generate(random: Random): Task;
   /** Викликається під час дотику до «Старт», наприклад щоб дозволити звук. */
   prepareOnTap?(): void;
@@ -17,13 +19,14 @@ export interface TaskKind<Task, Answer> {
    */
   render(task: Task, host: HTMLElement, submit: (answer: Answer) => void): Stop | void;
   isCorrect(task: Task, answer: Answer): boolean;
-  /** Правильна відповідь для показу після хибної. */
-  renderCorrect(task: Task): Node;
+  /** Правильна відповідь для показу після хибної answer. */
+  renderCorrect(task: Task, answer: Answer): Node;
 }
 
 /** Згенерована задачка, з якої назовні видно лише те, що потрібно стрічці. */
 export interface PreparedTask {
   render(host: HTMLElement, onResult: (correct: boolean) => void): Stop | void;
+  /** Викликати лише після відповіді. */
   renderCorrect(): Node;
 }
 
@@ -31,6 +34,8 @@ export interface PreparedTask {
 export interface FeedKind {
   readonly id: string;
   readonly title: string;
+  /** Випадає рідше за інші й ніколи двічі поспіль. */
+  readonly occasional?: boolean;
   prepareOnTap?(): void;
   prepare(random: Random): PreparedTask;
 }
@@ -39,13 +44,18 @@ export function toFeedKind<Task, Answer>(kind: TaskKind<Task, Answer>): FeedKind
   return {
     id: kind.id,
     title: kind.title,
+    occasional: kind.occasional ?? false,
     prepareOnTap: () => kind.prepareOnTap?.(),
     prepare(random) {
       const task = kind.generate(random);
+      let given: Answer | undefined;
       return {
         render: (host, onResult) =>
-          kind.render(task, host, (answer) => onResult(kind.isCorrect(task, answer))),
-        renderCorrect: () => kind.renderCorrect(task),
+          kind.render(task, host, (answer) => {
+            given = answer;
+            onResult(kind.isCorrect(task, answer));
+          }),
+        renderCorrect: () => kind.renderCorrect(task, given!),
       };
     },
   };

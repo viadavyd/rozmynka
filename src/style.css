@@ -272,3 +272,98 @@ button:disabled {
 .correct-answer .code span {
   font-size: 1.25rem;
 }
+
+.sudoku {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  height: 100%;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 1px;
+  /* На низькому екрані поле меншає, щоб цифри лишалися видимими. */
+  width: min(100%, 100dvh - 14rem);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border: 2px solid var(--muted);
+  background: var(--muted);
+}
+
+.cell {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0 solid var(--muted);
+  border-radius: 0;
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--accent);
+  background: light-dark(#fafafa, #161618);
+}
+
+/* Натискання видно з вибору: прозорість показувала б темне тло поля. */
+.cell:active {
+  opacity: 1;
+}
+
+.cell:nth-child(6n + 3) {
+  border-right-width: 2px;
+}
+
+.cell:nth-child(n + 7):nth-child(-n + 12),
+.cell:nth-child(n + 19):nth-child(-n + 24) {
+  border-bottom-width: 2px;
+}
+
+.cell.given {
+  font-weight: 700;
+  color: light-dark(#1d1d1f, #f2f2f2);
+}
+
+.cell.related {
+  background: var(--surface);
+}
+
+.cell[aria-pressed='true'] {
+  background: light-dark(#bcd4f7, #35507a);
+}
+
+.cell.mistake {
+  font-weight: 700;
+  color: var(--wrong);
+  background: light-dark(#f9dcd8, #4a2521);
+}
+
+.digits {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 3.25rem;
+  gap: 0.5rem;
+}
+
+.digits .erase {
+  grid-area: 1 / 4 / 3 / 5;
+}
+
+/* Позначка лягає на цифри, а правильне поле після хибної відповіді стає на місце свого. */
+.feed:has(.sudoku) .feedback-correct {
+  height: calc(7rem + max(1.5rem, env(safe-area-inset-bottom)));
+  padding-top: 2rem;
+}
+
+.feed:has(.sudoku):has(.feedback-wrong) .task {
+  display: none;
+}
+
+.feed:has(.sudoku) .feedback-wrong {
+  position: static;
+  height: auto;
+  padding: 0;
+}
