@@ -1,0 +1,44 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: light-dark(#1d1d1f, #f2f2f2);
+  background: light-dark(#fafafa, #161618);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.start {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1rem;
+  min-height: 100dvh;
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: max(1.5rem, env(safe-area-inset-top)) 1.5rem max(1.5rem, env(safe-area-inset-bottom));
+}
+
+.start h1,
+.start p {
+  margin: 0;
+}
+
+.start h1 {
+  font-size: 2.5rem;
+  line-height: 1.1;
+}
+
+.start p {
+  font-size: 1.125rem;
+}
+
+.start .start-status {
+  color: light-dark(#5c5c62, #a9a9b0);
+}

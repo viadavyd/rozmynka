@@ -1,0 +1,17 @@
+name: rozmynka
+
+services:
+  web:
+    build:
+      context: .
+      target: web
+    ports:
+      - "${ROZMYNKA_ADDRESS:-127.0.0.1}:8091:80"
+    restart: unless-stopped
+
+  # Не стартує з `docker compose up`, запуск: docker compose run --rm --build test
+  test:
+    build:
+      context: .
+      target: test
+    profiles: [test]
