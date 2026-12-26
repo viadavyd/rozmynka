@@ -283,7 +283,8 @@ button:disabled {
 
 .board {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  /* Рівні частки, що не залежать від вмісту: інакше порожній рядок стискається. */
+  grid-template: repeat(6, minmax(0, 1fr)) / repeat(6, minmax(0, 1fr));
   gap: 1px;
   /* На низькому екрані поле меншає, щоб цифри лишалися видимими. */
   width: min(100%, 100dvh - 14rem);
