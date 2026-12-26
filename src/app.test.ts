@@ -2,8 +2,12 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { startApp } from './app';
 import { CORRECT_MARK_MS } from './feed';
-import { kinds } from './tasks';
+import { kinds as allKinds } from './tasks';
+import { arithmetic } from './tasks/arithmetic';
+import { toFeedKind } from './tasks/task';
 import { seededRandom } from './test-random';
+
+const kinds = [toFeedKind(arithmetic)];
 
 let root: HTMLElement;
 
@@ -34,8 +38,13 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 test('спочатку позначено все, без галочок «Старт» неактивний', () => {
+  startApp(root, allKinds, seededRandom(3));
   const boxes = [...root.querySelectorAll('input')];
-  expect(boxes).toHaveLength(kinds.length);
+  expect([...root.querySelectorAll('label')].map((l) => l.textContent)).toEqual([
+    'Рахунок',
+    'Морзе українське',
+    'Морзе латинське',
+  ]);
   expect(boxes.every((box) => box.checked)).toBe(true);
   expect(button('Старт')?.disabled).toBe(false);
 

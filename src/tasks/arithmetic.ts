@@ -58,7 +58,11 @@ export const arithmetic: TaskKind<ArithmeticTask, number> = {
     example.className = 'example';
     example.textContent = `${task.left} ${task.operation} ${task.right}`;
 
-    view.append(example, createKeypad(submit));
+    const keypad = createKeypad((answer) => {
+      view.inert = true;
+      submit(answer);
+    });
+    view.append(example, keypad);
     host.replaceChildren(view);
   },
 

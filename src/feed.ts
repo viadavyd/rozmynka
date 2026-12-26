@@ -1,6 +1,7 @@
 import { createButton } from './dom';
 import { pick } from './random';
-import type { FeedKind, PreparedTask, Random } from './tasks/task';
+import type { FeedKind, PreparedTask, Random, Stop } from './tasks/task';
+import { fitToVisibleArea } from './viewport';
 
 /** Скільки видно позначку правильної відповіді. */
 export const CORRECT_MARK_MS = 600;
@@ -16,10 +17,13 @@ export function renderFeed(
   let upcoming: PreparedTask | undefined;
   let prepareTimer: ReturnType<typeof setTimeout> | undefined;
   let advanceTimer: ReturnType<typeof setTimeout> | undefined;
+  let stopTask: Stop | void;
 
-  const stopTimers = (): void => {
+  const stopCurrent = (): void => {
     clearTimeout(prepareTimer);
     clearTimeout(advanceTimer);
+    stopTask?.();
+    stopTask = undefined;
   };
 
   const screen = document.createElement('main');
@@ -27,7 +31,8 @@ export function renderFeed(
 
   const skip = createButton('Пропустити', 'quiet', () => showNext());
   const exit = createButton('Вийти', 'quiet', () => {
-    stopTimers();
+    stopCurrent();
+    stopFitting();
     onExit();
   });
   const bar = document.createElement('header');
@@ -40,20 +45,19 @@ export function renderFeed(
   feedback.setAttribute('role', 'status');
 
   const showNext = (): void => {
-    stopTimers();
+    stopCurrent();
     const task = upcoming ?? prepare();
     upcoming = undefined;
 
     feedback.className = 'feedback';
     feedback.replaceChildren();
     skip.hidden = false;
-    host.removeAttribute('inert');
 
     let answered = false;
-    task.render(host, (correct) => {
+    stopTask = task.render(host, (correct) => {
       if (answered) return;
       answered = true;
-      host.setAttribute('inert', '');
+      stopTask?.();
       if (correct) showCorrect();
       else showWrong(task);
     });
@@ -86,5 +90,7 @@ export function renderFeed(
 
   screen.append(bar, host, feedback);
   root.replaceChildren(screen);
+  const stopFitting = fitToVisibleArea(screen);
+  for (const kind of kinds) kind.prepareOnTap?.();
   showNext();
 }

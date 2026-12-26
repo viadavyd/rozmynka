@@ -1,13 +1,21 @@
 /** Повертає число від 0 включно до 1 не включно, як Math.random. */
 export type Random = () => number;
 
+export type Stop = () => void;
+
 /** Контракт виду задачок. Стрічка працює лише через нього й не знає подробиць видів. */
 export interface TaskKind<Task, Answer> {
   readonly id: string;
   readonly title: string;
   generate(random: Random): Task;
-  /** Малює задачку в host і викликає submit, коли відповідь готова. */
-  render(task: Task, host: HTMLElement, submit: (answer: Answer) => void): void;
+  /** Викликається під час дотику до «Старт», наприклад щоб дозволити звук. */
+  prepareOnTap?(): void;
+  /**
+   * Малює задачку в host і викликає submit, коли відповідь готова.
+   * У host може лишатися екран попередньої задачки: його можна замінити або використати знову.
+   * Повертає функцію зупинки, якщо задачці є що зупиняти після відповіді, пропуску чи виходу.
+   */
+  render(task: Task, host: HTMLElement, submit: (answer: Answer) => void): Stop | void;
   isCorrect(task: Task, answer: Answer): boolean;
   /** Правильна відповідь для показу після хибної. */
   renderCorrect(task: Task): Node;
@@ -15,7 +23,7 @@ export interface TaskKind<Task, Answer> {
 
 /** Згенерована задачка, з якої назовні видно лише те, що потрібно стрічці. */
 export interface PreparedTask {
-  render(host: HTMLElement, onResult: (correct: boolean) => void): void;
+  render(host: HTMLElement, onResult: (correct: boolean) => void): Stop | void;
   renderCorrect(): Node;
 }
 
@@ -23,6 +31,7 @@ export interface PreparedTask {
 export interface FeedKind {
   readonly id: string;
   readonly title: string;
+  prepareOnTap?(): void;
   prepare(random: Random): PreparedTask;
 }
 
@@ -30,6 +39,7 @@ export function toFeedKind<Task, Answer>(kind: TaskKind<Task, Answer>): FeedKind
   return {
     id: kind.id,
     title: kind.title,
+    prepareOnTap: () => kind.prepareOnTap?.(),
     prepare(random) {
       const task = kind.generate(random);
       return {
