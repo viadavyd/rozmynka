@@ -368,3 +368,138 @@ button:disabled {
   height: auto;
   padding: 0;
 }
+
+.chess {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.chessboard {
+  display: grid;
+  grid-template: repeat(8, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr));
+  /* Заходить на бічні поля екрана, щоб клітинки були більші за палець; на низькому екрані меншає. */
+  width: min(100% + 2.5rem, 100dvh - 14rem);
+  aspect-ratio: 1;
+}
+
+.square {
+  --square: #e3e8ee;
+  --coordinate: #55708d;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border-radius: 0;
+  background: var(--square) center / 90% no-repeat;
+}
+
+.square.dark {
+  --square: #7f9ab6;
+  --coordinate: #f4f7fa;
+}
+
+.square:active {
+  opacity: 1;
+}
+
+.square.moved {
+  --square: #d9d77f;
+  --coordinate: #55561f;
+}
+
+.square.dark.moved {
+  --square: #b5b356;
+}
+
+.square.check {
+  --square: #ef8f83;
+}
+
+.square[aria-pressed='true'] {
+  --square: #6fbf87;
+}
+
+/* Дозволене поле: крапка, а якщо там фігура суперника, рамка. */
+.square.target::after {
+  content: '';
+  position: absolute;
+  inset: 34%;
+  border-radius: 50%;
+  background: rgb(20 70 40 / 55%);
+}
+
+.square.target.occupied::after {
+  inset: 0;
+  border: 4px solid rgb(20 70 40 / 65%);
+  border-radius: 0;
+  background: none;
+}
+
+.square[data-rank]::before,
+.square[data-file]::before {
+  position: absolute;
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--coordinate);
+}
+
+.square[data-rank]::before {
+  content: attr(data-rank);
+  top: 2px;
+  left: 2px;
+}
+
+.square[data-file]::before {
+  content: attr(data-file);
+  right: 2px;
+  bottom: 2px;
+}
+
+/* Кутова клітинка має обидва підписи. */
+.square[data-rank][data-file]::before {
+  content: attr(data-rank) attr(data-file);
+  top: auto;
+  right: auto;
+  bottom: 2px;
+  left: 2px;
+}
+
+.promotion {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 3rem;
+}
+
+.promotion .key {
+  background: #b9c8d8 center / 2.5rem no-repeat;
+}
+
+.solution {
+  padding-top: 0.5rem;
+  font-size: 1.25rem;
+}
+
+/* Позначка стоїть під дошкою, а правильний хід після хибної відповіді стає на місце своєї дошки. */
+.feed:has(.chess) .feedback-correct {
+  height: calc(4rem + max(1.5rem, env(safe-area-inset-bottom)));
+  padding-top: 0.5rem;
+}
+
+.feed:has(.chess):has(.feedback-wrong) .task {
+  display: none;
+}
+
+.feed:has(.chess) .feedback-wrong {
+  position: static;
+  height: auto;
+  padding: 0;
+}
+
+.feed:has(.chess) .correct-answer {
+  margin-bottom: 0.5rem;
+}
