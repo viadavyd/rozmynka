@@ -226,6 +226,32 @@ button:disabled {
   white-space: nowrap;
 }
 
+/* Сім літер стають в один рядок на екрані завширшки 375 px, на вужчому плитки стискаються. */
+.anagram {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  text-align: center;
+}
+
+.letters {
+  display: flex;
+  justify-content: center;
+  gap: 0.375rem;
+  width: 100%;
+}
+
+.letters span {
+  flex: 0 1 2.5rem;
+  min-width: 0;
+  border-radius: 0.5rem;
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 3rem;
+  background: var(--surface);
+}
+
 .text-answer {
   display: flex;
   gap: 0.5rem;
