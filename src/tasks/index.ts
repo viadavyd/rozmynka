@@ -2,6 +2,7 @@ import { arithmetic } from './arithmetic';
 import { chess } from './chess';
 import { createMorseKinds } from './morse';
 import { createPlayer } from './morse-player';
+import { patterns } from './patterns';
 import { sudoku } from './sudoku';
 import { toFeedKind, type FeedKind } from './task';
 
@@ -9,6 +10,7 @@ import { toFeedKind, type FeedKind } from './task';
 export const kinds: readonly FeedKind[] = [
   toFeedKind(arithmetic),
   ...createMorseKinds(createPlayer()).map(toFeedKind),
+  toFeedKind(patterns),
   toFeedKind(chess),
   toFeedKind(sudoku),
 ];

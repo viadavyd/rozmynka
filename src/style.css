@@ -503,3 +503,20 @@ button:disabled {
 .feed:has(.chess) .correct-answer {
   margin-bottom: 0.5rem;
 }
+
+.pattern {
+  margin: auto 0;
+  font-size: 1.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.pattern span {
+  white-space: nowrap;
+}
+
+.rule {
+  font-size: 1.125rem;
+  font-weight: 400;
+}
