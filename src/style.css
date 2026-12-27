@@ -546,3 +546,64 @@ button:disabled {
   font-size: 1.125rem;
   font-weight: 400;
 }
+
+.memory {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding-top: 1rem;
+}
+
+.memory-board {
+  display: grid;
+  grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  /* На низькому екрані поле меншає, щоб уміщався результат. */
+  width: min(100%, 100dvh - 14rem);
+  aspect-ratio: 1;
+  margin: 0 auto;
+}
+
+.memory-cell {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+
+/* Натискання видно з підсвічування. */
+.memory-cell:active {
+  opacity: 1;
+}
+
+.memory-cell.lit {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+.memory-cell.mistake {
+  box-shadow: 0 0 0 4px var(--wrong);
+}
+
+/* Позначка стоїть під полем, а правильний порядок після хибної відповіді стає на місце свого поля. */
+.feed:has(.memory) .feedback-correct {
+  height: calc(4rem + max(1.5rem, env(safe-area-inset-bottom)));
+  padding-top: 0.5rem;
+}
+
+.feed:has(.memory):has(.feedback-wrong) .task {
+  display: none;
+}
+
+.feed:has(.memory) .feedback-wrong {
+  position: static;
+  height: auto;
+  padding: 1rem 0 0;
+}
+
+.feed:has(.memory) .feedback-wrong > p {
+  margin-bottom: 1rem;
+}

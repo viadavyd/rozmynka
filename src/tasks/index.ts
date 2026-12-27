@@ -1,6 +1,7 @@
 import { createAnagramKinds } from './anagrams';
 import { arithmetic } from './arithmetic';
 import { chess } from './chess';
+import { memory } from './memory';
 import { createMorseKinds } from './morse';
 import { createPlayer } from './morse-player';
 import { patterns } from './patterns';
@@ -13,6 +14,7 @@ export const kinds: readonly FeedKind[] = [
   ...createMorseKinds(createPlayer()).map(toFeedKind),
   toFeedKind(patterns),
   ...createAnagramKinds().map(toFeedKind),
+  toFeedKind(memory),
   toFeedKind(chess),
   toFeedKind(sudoku),
 ];
