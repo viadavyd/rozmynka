@@ -226,13 +226,13 @@ button:disabled {
   white-space: nowrap;
 }
 
-.morse form {
+.text-answer {
   display: flex;
   gap: 0.5rem;
   width: 100%;
 }
 
-.morse input {
+.text-answer input {
   flex: 1;
   min-width: 0;
   height: 3.5rem;
@@ -246,7 +246,7 @@ button:disabled {
   background: none;
 }
 
-.morse .key-confirm {
+.text-answer .key-confirm {
   width: 4.5rem;
 }
 
@@ -254,12 +254,12 @@ button:disabled {
   display: none;
 }
 
-/* У Морзе результат стоїть під полем, а не поверх клавіатури застосунку. */
-.feed:has(.morse) .task {
+/* Коли відповідь набирають на клавіатурі телефона, результат стоїть під полем, а не поверх клавіатури застосунку. */
+.feed:has(.text-answer) .task {
   flex: none;
 }
 
-.feed:has(.morse) .feedback {
+.feed:has(.text-answer) .feedback {
   position: static;
   height: auto;
   padding: 0.5rem 0 0;

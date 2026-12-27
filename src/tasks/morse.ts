@@ -1,5 +1,6 @@
 import { createButton } from '../dom';
 import { pick } from '../random';
+import { createTextAnswer } from '../text-answer';
 import { encode, latin, ukrainian, type Alphabet, type Code } from './morse-code';
 import type { Player } from './morse-player';
 import type { Random, TaskKind } from './task';
@@ -40,13 +41,11 @@ interface Shown {
 }
 
 /**
- * Один екран на обидві абетки. Поле не перестворюється між задачками,
- * бо інакше клавіатура телефона щоразу ховалася б.
+ * Один екран на обидві абетки, що зберігається між задачками разом із полем відповіді.
  */
 function createView(player: Player) {
   let quiet = false;
   let shown: Shown | undefined;
-  let submitted: string | undefined;
 
   const root = document.createElement('div');
   root.className = 'morse';
@@ -55,21 +54,10 @@ function createView(player: Player) {
   const signal = document.createElement('div');
   signal.className = 'signal';
 
-  const input = document.createElement('input');
-  input.type = 'text';
-  input.autocomplete = 'off';
-  input.autocapitalize = 'off';
-  input.spellcheck = false;
-  input.enterKeyHint = 'go';
-  input.setAttribute('autocorrect', 'off');
-  input.setAttribute('aria-label', 'Твоя відповідь');
-
-  const confirm = createButton('OK', 'key-confirm', () => undefined);
-  confirm.type = 'submit';
-  confirm.setAttribute('aria-label', 'Підтвердити');
-
-  const form = document.createElement('form');
-  form.append(input, confirm);
+  const answer = createTextAnswer((text) => {
+    root.classList.add('answered');
+    shown?.submit(text);
+  });
 
   const replay = createButton('Повторити', 'replay', () => {
     if (shown) player.play(shown.task.code);
@@ -87,35 +75,14 @@ function createView(player: Player) {
     else player.play(shown.task.code);
   };
 
-  const updateConfirm = (): void => {
-    confirm.disabled = input.value.trim() === '';
-  };
-
-  input.addEventListener('input', () => {
-    // Після відповіді поле лише показує введене. readOnly сховав би клавіатуру.
-    if (submitted !== undefined) input.value = submitted;
-    updateConfirm();
-  });
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    if (submitted !== undefined || input.value.trim() === '') return;
-    submitted = input.value;
-    root.classList.add('answered');
-    shown?.submit(submitted);
-  });
-
-  root.append(caption, signal, form, toggle);
+  root.append(caption, signal, answer.form, toggle);
 
   return (host: HTMLElement, next: Shown): void => {
     shown = next;
-    submitted = undefined;
     root.classList.remove('answered');
     caption.textContent = next.caption;
-    input.lang = next.lang;
-    input.value = '';
-    updateConfirm();
     if (root.parentElement !== host) host.replaceChildren(root);
-    input.focus({ preventScroll: true });
+    answer.reset(next.lang);
     showSignal();
   };
 }
